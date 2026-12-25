@@ -1,0 +1,7 @@
+streamlit>=1.53,<2
+skia-python>=144.1,<145
+lxml>=6,<7
+urllib3>=2.2,<3
+certifi>=2024.7.4
+httpx>=0.28,<1
+pydantic>=2.12,<3
