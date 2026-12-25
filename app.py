@@ -1,6 +1,5 @@
 import os
 from typing import get_args
-from urllib.parse import urlsplit
 
 import streamlit as st
 import urllib3
@@ -8,7 +7,7 @@ from lxml.etree import ParserError
 from pydantic import ValidationError
 
 from sources import Evidence, SourceError, extract
-from story import Brief, Card, Carousel, GenerationError, Post, Story, compose_english
+from story import PERSONAS, Brief, Card, Carousel, GenerationError, Post, Story, compose_english, creator_voice
 from translation import Blueprint
 
 st.set_page_config(page_title="StoryRang · Creator studio", page_icon="✽", layout="wide")
@@ -77,7 +76,8 @@ def remix(blueprint: Blueprint, language: str, key: str):
         st.info("Your English draft is saved. Use Remix to resume or choose English to open it.")
         return
     brief = blueprint.brief
-    load_story(story, blueprint.evidence, f"{language} · {brief.platform} · {brief.theme}")
+    voice = creator_voice(brief.theme, brief.persona)
+    load_story(story, blueprint.evidence, f"{language} · {brief.platform} · {brief.theme} · {voice}")
 
 
 def generate(url: str, settings: dict, retry: bool, key: str):
@@ -122,10 +122,15 @@ def settings_panel():
     with st.container():
         st.subheader("Story settings")
         url = st.text_input("Source URL", placeholder="https://…", max_chars=2048)
-        settings = {
-            name: st.selectbox(name.title(), get_args(field.annotation))
-            for name, field in Brief.model_fields.items() if name != "url"
-        }
+        settings = {}
+        for name, field in Brief.model_fields.items():
+            if name == "url":
+                continue
+            label = "Creator persona" if name == "persona" else name.title()
+            settings[name] = st.selectbox(label, get_args(field.annotation))
+            if name == "persona":
+                voice = creator_voice(settings["theme"], settings["persona"])
+                st.caption(f"**{voice}** · {PERSONAS[voice]}")
         retry = st.checkbox(
             "Retry once if a complete draft fails checks",
             help="Allows one extra paid request only when enough of the original 5,000 output tokens "
@@ -181,12 +186,14 @@ def edit_card():
         help="Suggested from the original English copy. Change it locally without another API call.",
     )
     palette = st.selectbox("Colour palette", list(PALETTES), key="palette")
-    credit = urlsplit(state.evidence.url).hostname if state.evidence else "StoryRang Studio   /   Sample edition"
-    args = (card.title, card.body, position, palette, credit, style, tuple(state.topics))
+    source_url = state.evidence.url if state.evidence else None
+    args = (card.title, card.body, position, palette, source_url, style, tuple(state.topics))
     if state.get("last_render") != args:
         state.png = render_png(*args)
         state.last_render = args
     st.image(state.png, width="stretch")
+    if source_url:
+        st.link_button("Open original source", source_url, width="stretch")
     st.download_button("Save PNG", state.png, f"storyrang-{position + 1}.png", "image/png",
                        width="stretch", on_click="ignore")
 

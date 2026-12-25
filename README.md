@@ -44,15 +44,20 @@ Here’s a Tamil remix of *The last bus stop*, the story waiting for you in the 
 | --- | --- |
 | **Language** | Tamil, Telugu, Kannada, Malayalam, Hindi, Bengali, Gujarati, Marathi, Odia, Punjabi, English |
 | **Theme** | Funny · Storytelling · Educational · Professional · Did you know? |
+| **Creator persona** | Auto · Scene Writer · Observational Comic · Practical Mentor · Builder · Curious Reporter |
 | **Audience** | Students · Developers · Founders · Everyone |
 | **Platform** | Instagram · LinkedIn · WhatsApp · Any platform |
 | **Format** | Text only (TXT) · Text + Image (TXT and PNGs) · Image only (three PNGs with on-card copy) |
 | **Palette** | Marigold · Lagoon · Lilac |
 | **Illustration style** | Cartoon · Infographic |
 
+**Auto** pairs Storytelling with the Scene Writer, Funny with the Observational Comic, Educational with the Practical Mentor, Professional with the Builder, and Did you know? with the Curious Reporter. Override the voice to try another angle. For example, pair Storytelling with Builder for a developer's decision, or with Scene Writer for a character-driven moment. Click **Generate story** to apply a new voice. A language remix keeps the original voice.
+
 **Cartoon** pairs a character with a picture from the story. **Infographic** shows the three cards as a visual sequence, highlighting the current step. StoryRang suggests pictures by matching keywords in the English draft to 15 original illustrations. Choose **Picture for this card** to change a suggestion. Changing the art is local and costs no tokens.
 
 Edit the caption, tweak each card, and save the post as **TXT**. Download each card as a **1080 × 1080 PNG**. Posting stays in your hands.
+
+Generated cards include a printed source link and a locally generated QR code. Long URLs may be abbreviated in the printed line. Scan the code for the full source address or click **Open original source** in the editor. The offline example has no source link.
 
 ## Try the demo
 

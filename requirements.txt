@@ -1,5 +1,6 @@
 streamlit>=1.53,<2
 skia-python>=144.1,<145
+qrcode>=8,<9
 lxml>=6,<7
 urllib3>=2.2,<3
 certifi>=2024.7.4
