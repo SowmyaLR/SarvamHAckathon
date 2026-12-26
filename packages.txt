@@ -1,5 +1,8 @@
-libfontconfig1
+libegl1
 libgl1
+libgles2
+libfontconfig1
+libfreetype6
 fonts-dejavu-core
 fonts-liberation
 fonts-noto-core
