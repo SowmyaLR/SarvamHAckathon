@@ -9,6 +9,7 @@ from pydantic import ValidationError
 from sources import Evidence, SourceError, extract
 from story import PERSONAS, Brief, Card, Carousel, GenerationError, Post, Story, compose_english, creator_voice
 from translation import Blueprint
+from video.studio import video_studio
 
 st.set_page_config(page_title="StoryRang · Creator studio", page_icon="✽", layout="wide")
 
@@ -209,37 +210,112 @@ def edit_post(story: Post):
 
 
 def main():
+
     api_sidebar()
+
     if "draft" not in st.session_state:
+
         example()
-    st.caption("✽  STORYRANG    /    CREATOR STUDIO")
-    st.title("One link, :orange[many stories.]")
-    st.write("Turn a public article or GitHub project into a social post, illustrated cards, or both.")
-    settings, output = st.columns([1, 2], border=True)
-    with settings:
-        selected = settings_panel()
-    with output:
-        story = st.session_state.draft
-        st.caption(st.session_state.label)
-        if selected == "Text + Image":
-            preview, post = st.columns([1.35, 1])
-        else:
-            preview = post = st.container()
-        if selected != "Text only":
-            with preview:
-                if isinstance(story, Carousel):
-                    st.subheader("Image cards")
-                    edit_card()
-                else:
-                    st.info("Choose Generate story to create image cards.")
-        if selected != "Image only":
-            with post:
-                if isinstance(story, Post):
-                    edit_post(story)
-                else:
-                    st.info("Choose Generate story to create a social post.")
-        if st.session_state.evidence:
-            show_sources(story, st.session_state.evidence)
+
+    st.caption(
+        "✽ STORYRANG / CREATOR STUDIO"
+    )
+
+    st.title(
+        "One link, :orange[many stories.]"
+    )
+
+    st.write(
+        "Turn a public article or GitHub "
+        "project into multilingual social "
+        "posts, illustrated cards and "
+        "narrated short videos."
+    )
+
+    content_tab, video_tab = st.tabs([
+        "Content Studio",
+        "Video Studio",
+    ])
+
+    with content_tab:
+
+        settings, output = st.columns(
+            [1, 2],
+            border=True,
+        )
+
+        with settings:
+
+            selected = settings_panel()
+
+        with output:
+
+            story = st.session_state.draft
+
+            st.caption(
+                st.session_state.label
+            )
+
+            if selected == "Text + Image":
+
+                preview, post = st.columns(
+                    [1.35, 1]
+                )
+
+            else:
+
+                preview = post = st.container()
+
+            if selected != "Text only":
+
+                with preview:
+
+                    if isinstance(
+                        story,
+                        Carousel,
+                    ):
+
+                        st.subheader(
+                            "Image cards"
+                        )
+
+                        edit_card()
+
+                    else:
+
+                        st.info(
+                            "Choose Generate story "
+                            "to create image cards."
+                        )
+
+            if selected != "Image only":
+
+                with post:
+
+                    if isinstance(
+                        story,
+                        Post,
+                    ):
+
+                        edit_post(story)
+
+                    else:
+
+                        st.info(
+                            "Choose Generate story "
+                            "to create a social post."
+                        )
+
+            if st.session_state.evidence:
+
+                show_sources(
+                    story,
+                    st.session_state.evidence,
+                )
+
+    with video_tab:
+
+        video_studio()
 
 
 main()

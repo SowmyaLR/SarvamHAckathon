@@ -1,0 +1,1 @@
+"""StoryRang multilingual video generation."""
