@@ -16,6 +16,7 @@ from translation import Blueprint
 
 from video.config import CONFIG
 from video.models import Storyboard
+from pydantic import ValidationError
 
 
 def collect_references(draft) -> list[int]:
@@ -385,10 +386,19 @@ NARRATION AND TIMING:
 
 - Target video duration: 45 seconds.
 - Generate 5 to 7 meaningful scenes.
-- Aim for 70 to 90 spoken English words in total.
-- This word range is a target, not a minimum.
-- Prefer concise, natural spoken sentences.
-- Each scene should communicate one clear idea.
+- Aim for 70 to 85 spoken English words
+  across the entire storyboard.
+- Never exceed 100 spoken English words
+  across all scenes combined.
+- Use approximately 10 to 15 words per scene.
+- Prefer one concise, natural sentence per scene.
+- Preserve the subject name, problem, solution
+  and meaningful takeaway.
+- Remove redundant explanations and filler.
+- Leave sufficient time for translated narration,
+  visual storytelling and natural pauses.
+- Before returning the JSON, ensure the combined
+  narration satisfies the total word budget.
 - Keep narration within 300 characters per scene.
 - Keep total narration within 1500 characters.
 - Do not add filler to increase narration length.
@@ -488,12 +498,9 @@ Do not include explanations outside the JSON.
                 brief.theme, ""
             ),
 
-            "persona": brief.persona,
+            "persona": creator_voice(brief.theme, brief.persona),
 
-            "persona_guidance": creator_voice(
-                brief.theme,
-                brief.persona,
-            ),
+            "persona_guidance": PERSONAS[creator_voice(brief.theme, brief.persona)],
 
             "audience": brief.audience,
 
@@ -565,6 +572,7 @@ Do not include explanations outside the JSON.
                 "schema": output_schema(
                     Storyboard,
                     len(blueprint.evidence.passages),
+                    reference_ids=[passage["id"] for passage in selected_passages],
                 ),
             },
         },
@@ -582,12 +590,20 @@ Do not include explanations outside the JSON.
             content
         )
 
-    except ValueError as exc:
+    except ValidationError as exc:
+        errors = exc.errors(
+            include_input=False,
+            include_url=False,
+            include_context=False,
+        )
+        details = "; ".join(
+            f"{'.'.join(map(str, error['loc'])) or 'root'}: {error['type']}"
+            for error in errors[:10]
+        )
         raise GenerationError(
             "Sarvam returned an invalid video storyboard. "
-            "The response did not match the required "
-            "scene structure."
-        ) from exc
+            f"Validation details: {details}."
+        ) from None
 
     return validate_storyboard(
         storyboard=storyboard,
